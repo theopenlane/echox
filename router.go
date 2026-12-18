@@ -52,7 +52,7 @@ type RoutableContext interface {
 
 	// Set saves data in the context. Allows router to store arbitrary (that only router has access to) data in context
 	// for later use in middlewares/handler.
-	Set(key string, val interface{})
+	Set(key string, val any)
 }
 
 // Routable is interface for registering Route with Router. During route registration process the Router will
@@ -97,7 +97,7 @@ type RouteInfo interface {
 
 	Params() []string
 	// Reverse reverses route to URL string by replacing path parameters with given params values.
-	Reverse(params ...interface{}) string
+	Reverse(params ...any) string
 
 	// NOTE: handler and middlewares are not exposed because handler could be already wrapping middlewares and therefore
 	// it is not always 100% known if handler function already wraps middlewares or not. In Echo handler could be one
@@ -650,10 +650,7 @@ func (r *DefaultRouter) insert(t kind, path string, method string, ri routeMetho
 		lcpLen := 0
 
 		// LCP - Longest Common Prefix (https://en.wikipedia.org/wiki/LCP_array)
-		max := prefixLen
-		if searchLen < max {
-			max = searchLen
-		}
+		max := min(searchLen, prefixLen)
 
 		for ; lcpLen < max && search[lcpLen] == currentNode.prefix[lcpLen]; lcpLen++ {
 			// intentionally empty
@@ -860,6 +857,7 @@ var methodNotAllowedHandler = func(c Context) error {
 	if ok && routerAllowMethods != "" {
 		c.Response().Header().Set(HeaderAllow, routerAllowMethods)
 	}
+
 	return ErrMethodNotAllowed
 }
 
@@ -873,6 +871,7 @@ var optionsMethodHandler = func(c Context) error {
 	if ok && routerAllowMethods != "" {
 		c.Response().Header().Set(HeaderAllow, routerAllowMethods)
 	}
+
 	return c.NoContent(http.StatusNoContent)
 }
 
@@ -963,10 +962,7 @@ func (r *DefaultRouter) Route(c RoutableContext) HandlerFunc {
 			prefixLen = len(currentNode.prefix)
 
 			// LCP - Longest Common Prefix (https://en.wikipedia.org/wiki/LCP_array)
-			max := prefixLen
-			if searchLen < max {
-				max = searchLen
-			}
+			max := min(searchLen, prefixLen)
 
 			for ; lcpLen < max && search[lcpLen] == currentNode.prefix[lcpLen]; lcpLen++ {
 				// intentionally emptys
@@ -1022,6 +1018,7 @@ func (r *DefaultRouter) Route(c RoutableContext) HandlerFunc {
 		if child := currentNode.paramChild; search != "" && child != nil {
 			currentNode = child
 			i := 0
+
 			l := len(search)
 			if currentNode.isLeaf {
 				// when param node does not have any children (path param is last piece of route path) then param node should
@@ -1037,6 +1034,7 @@ func (r *DefaultRouter) Route(c RoutableContext) HandlerFunc {
 			paramIndex++
 			search = search[i:]
 			searchIndex += i
+
 			continue
 		}
 
@@ -1059,6 +1057,7 @@ func (r *DefaultRouter) Route(c RoutableContext) HandlerFunc {
 			if previousBestMatchNode == nil {
 				previousBestMatchNode = currentNode
 			}
+
 			if currentNode.methods.notFoundHandler != nil {
 				matchedRouteMethod = currentNode.methods.notFoundHandler
 				break

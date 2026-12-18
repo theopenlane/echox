@@ -166,8 +166,10 @@ func (config CSRFConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 						if validateCSRFToken(token, clientToken) {
 							lastTokenErr = nil
 							lastExtractorErr = nil
+
 							break outer
 						}
+
 						lastTokenErr = ErrCSRFInvalid
 					}
 				}
@@ -189,7 +191,7 @@ func (config CSRFConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 			}
 
 			// Set CSRF cookie
-			cookie := new(http.Cookie)
+			cookie := new(http.Cookie) //nolint:gosec // Secure, HttpOnly and SameSite come from config below
 			cookie.Name = config.CookieName
 			cookie.Value = token
 

@@ -105,7 +105,7 @@ func (config LoggerConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 
 	config.template = fasttemplate.New(config.Format, "${", "}")
 	config.pool = &sync.Pool{
-		New: func() interface{} {
+		New: func() any {
 			return bytes.NewBuffer(make([]byte, 256))
 		},
 	}
@@ -131,6 +131,7 @@ func (config LoggerConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 			stop := time.Now()
 
 			buf := config.pool.Get().(*bytes.Buffer)
+
 			buf.Reset()
 			defer config.pool.Put(buf)
 
@@ -190,8 +191,7 @@ func (config LoggerConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 					status := res.Status
 
 					if err != nil {
-						var httpErr *echox.HTTPError
-						if errors.As(err, &httpErr) {
+						if httpErr, ok := errors.AsType[*echox.HTTPError](err); ok {
 							status = httpErr.Code
 						}
 					}

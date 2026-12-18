@@ -46,7 +46,7 @@ func (config BodyLimitConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 	}
 
 	pool := sync.Pool{
-		New: func() interface{} {
+		New: func() any {
 			return &limitedReader{BodyLimitConfig: config}
 		},
 	}
@@ -69,6 +69,7 @@ func (config BodyLimitConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 			r.Reset(req.Body)
 
 			defer pool.Put(r)
+
 			req.Body = r
 
 			return next(c)

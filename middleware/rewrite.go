@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"errors"
+	"maps"
 	"regexp"
 
 	"github.com/theopenlane/echox"
@@ -61,9 +62,7 @@ func (config RewriteConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 		config.RegexRules = make(map[*regexp.Regexp]string)
 	}
 
-	for k, v := range rewriteRulesRegex(config.Rules) {
-		config.RegexRules[k] = v
-	}
+	maps.Copy(config.RegexRules, rewriteRulesRegex(config.Rules))
 
 	return func(next echox.HandlerFunc) echox.HandlerFunc {
 		return func(c echox.Context) (err error) {

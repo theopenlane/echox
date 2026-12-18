@@ -44,11 +44,13 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -99,8 +101,8 @@ type Echo struct {
 
 // JSONSerializer is the interface that encodes and decodes JSON to and from interfaces.
 type JSONSerializer interface {
-	Serialize(c Context, i interface{}, indent string) error
-	Deserialize(c Context, i interface{}) error
+	Serialize(c Context, i any, indent string) error
+	Deserialize(c Context, i any) error
 }
 
 // HTTPErrorHandler is a centralized HTTP error handler.
@@ -119,11 +121,11 @@ type MiddlewareConfigurator interface {
 
 // Validator is the interface that wraps the Validate function.
 type Validator interface {
-	Validate(i interface{}) error
+	Validate(i any) error
 }
 
 // Map defines a generic map of type `map[string]interface{}`.
-type Map map[string]interface{}
+type Map map[string]any
 
 // MIME types
 const (
@@ -251,7 +253,7 @@ func New() *Echo {
 
 	e.router = NewRouter(RouterConfig{})
 	e.HTTPErrorHandler = DefaultHTTPErrorHandler(false)
-	e.contextPool.New = func() interface{} {
+	e.contextPool.New = func() any {
 		return e.NewContext(nil, nil)
 	}
 
@@ -284,9 +286,7 @@ func (e *Echo) Router() Router {
 // Routers returns the new map of host => router.
 func (e *Echo) Routers() map[string]Router {
 	result := make(map[string]Router)
-	for host, r := range e.routers {
-		result[host] = r
-	}
+	maps.Copy(result, e.routers)
 
 	return result
 }
@@ -760,8 +760,8 @@ func (e *Echo) findRouter(host string) Router {
 }
 
 func applyMiddleware(h HandlerFunc, middleware ...MiddlewareFunc) HandlerFunc {
-	for i := len(middleware) - 1; i >= 0; i-- {
-		h = middleware[i](h)
+	for _, m := range slices.Backward(middleware) {
+		h = m(h)
 	}
 
 	return h

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math/rand"
 	"net"
 	"net/http"
@@ -131,7 +132,7 @@ func proxyRaw(c echox.Context, t *ProxyTarget) http.Handler {
 		}
 		defer in.Close()
 
-		out, err := net.Dial("tcp", t.URL.Host)
+		out, err := (&net.Dialer{}).DialContext(r.Context(), "tcp", t.URL.Host)
 		if err != nil {
 			c.Set("_error", echox.NewHTTPError(http.StatusBadGateway, fmt.Sprintf("proxy raw, dial error=%v, url=%s", err, t.URL)))
 			return
@@ -163,17 +164,17 @@ func proxyRaw(c echox.Context, t *ProxyTarget) http.Handler {
 
 // NewRandomBalancer returns a random proxy balancer.
 func NewRandomBalancer(targets []*ProxyTarget) ProxyBalancer {
-	b := randomBalancer{}
-	b.targets = targets
-	b.random = rand.New(rand.NewSource(int64(time.Now().Nanosecond()))) // nolint: gosec
+	b := randomBalancer{
+		targets: targets,
+		random:  rand.New(rand.NewSource(int64(time.Now().Nanosecond())))} // nolint: gosec
 
 	return &b
 }
 
 // NewRoundRobinBalancer returns a round-robin proxy balancer.
 func NewRoundRobinBalancer(targets []*ProxyTarget) ProxyBalancer {
-	b := roundRobinBalancer{}
-	b.targets = targets
+	b := roundRobinBalancer{
+		targets: targets}
 
 	return &b
 }
@@ -327,9 +328,7 @@ func (config ProxyConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 			config.RegexRewrite = make(map[*regexp.Regexp]string)
 		}
 
-		for k, v := range rewriteRulesRegex(config.Rewrite) {
-			config.RegexRewrite[k] = v
-		}
+		maps.Copy(config.RegexRewrite, rewriteRulesRegex(config.Rewrite))
 	}
 
 	return func(next echox.HandlerFunc) echox.HandlerFunc {

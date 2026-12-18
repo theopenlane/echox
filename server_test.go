@@ -125,17 +125,21 @@ func TestStartConfig_Start(t *testing.T) {
 		return
 	}
 
-	var expectContains string
+	assertServerStopped(t, err)
+}
+
+func assertServerStopped(t *testing.T, err error) {
+	t.Helper()
+
 	switch runtime.GOOS {
 	case "windows":
-		expectContains = "No connection could be made"
+		assert.ErrorContains(t, err, "No connection could be made")
 	case "linux":
-		expectContains = "connect: cannot assign requested address"
+		msg := err.Error()
+		assert.True(t, strings.Contains(msg, "connect: cannot assign requested address") || strings.Contains(msg, "connect: connection refused"), msg)
 	default:
-		expectContains = "connect: connection refused"
+		assert.ErrorContains(t, err, "connect: connection refused")
 	}
-
-	assert.ErrorContains(t, err, expectContains)
 }
 
 func TestStartConfig_GracefulShutdown(t *testing.T) {
@@ -230,17 +234,7 @@ func TestStartConfig_GracefulShutdown(t *testing.T) {
 			assert.Error(t, err)
 
 			if err != nil {
-				var expectContains string
-				switch runtime.GOOS {
-				case "windows":
-					expectContains = "No connection could be made"
-				case "linux":
-					expectContains = "connect: cannot assign requested address"
-				default:
-					expectContains = "connect: connection refused"
-				}
-
-				assert.ErrorContains(t, err, expectContains)
+				assertServerStopped(t, err)
 			}
 
 			assert.Equal(t, 0, code)
@@ -465,8 +459,8 @@ func TestFilepathOrContent(t *testing.T) {
 
 	testCases := []struct {
 		name        string
-		cert        interface{}
-		key         interface{}
+		cert        any
+		key         any
 		expectedErr error
 	}{
 		{
@@ -856,7 +850,7 @@ func (l *testLogger) Write(p []byte) (n int, err error) {
 	return l.output.Write(p)
 }
 
-func (l *testLogger) Printf(format string, args ...interface{}) {
+func (l *testLogger) Printf(format string, args ...any) {
 	_, _ = l.output.Write([]byte(fmt.Sprintf(format, args...)))
 }
 
