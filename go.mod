@@ -3,7 +3,7 @@ module github.com/theopenlane/echox
 go 1.27.5
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.0
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/stretchr/testify v1.12.1
 	github.com/theopenlane/utils v0.7.6
 	github.com/valyala/fasttemplate v1.2.2
