@@ -131,7 +131,7 @@ func proxyRaw(c echox.Context, t *ProxyTarget) http.Handler {
 		}
 		defer in.Close()
 
-		out, err := net.Dial("tcp", t.URL.Host)
+		out, err := (&net.Dialer{}).DialContext(r.Context(), "tcp", t.URL.Host)
 		if err != nil {
 			c.Set("_error", echox.NewHTTPError(http.StatusBadGateway, fmt.Sprintf("proxy raw, dial error=%v, url=%s", err, t.URL)))
 			return

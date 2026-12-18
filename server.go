@@ -171,7 +171,7 @@ func createListener(sc *StartConfig, tlsConfig *tls.Config) (net.Listener, error
 	if tlsConfig != nil {
 		listener, err = tls.Listen(listenerNetwork, sc.Address, tlsConfig)
 	} else {
-		listener, err = net.Listen(listenerNetwork, sc.Address)
+		listener, err = (&net.ListenConfig{}).Listen(stdContext.Background(), listenerNetwork, sc.Address)
 	}
 
 	if err != nil {
