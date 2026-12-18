@@ -99,7 +99,7 @@ func newJSONLogger(writer io.Writer) *jsonLogger {
 	return &jsonLogger{
 		writer: writer,
 		bufferPool: sync.Pool{
-			New: func() interface{} {
+			New: func() any {
 				return bytes.NewBuffer(make([]byte, 256))
 			},
 		},
@@ -126,6 +126,7 @@ func (l *jsonLogger) Error(err error) {
 
 func (l *jsonLogger) printf(level string, message string) (n int, err error) {
 	buf := l.bufferPool.Get().(*bytes.Buffer)
+
 	buf.Reset()
 	defer l.bufferPool.Put(buf)
 

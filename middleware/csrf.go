@@ -166,8 +166,10 @@ func (config CSRFConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 						if validateCSRFToken(token, clientToken) {
 							lastTokenErr = nil
 							lastExtractorErr = nil
+
 							break outer
 						}
+
 						lastTokenErr = ErrCSRFInvalid
 					}
 				}

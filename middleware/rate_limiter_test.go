@@ -435,7 +435,7 @@ func TestNewRateLimiterMemoryStore(t *testing.T) {
 
 func generateAddressList(count int) []string {
 	addrs := make([]string, count)
-	for i := 0; i < count; i++ {
+	for i := range count {
 		addrs[i] = randomString(15)
 	}
 
@@ -453,7 +453,7 @@ func benchmarkStore(store RateLimiterStore, parallel int, max int, b *testing.B)
 	addrs := generateAddressList(max)
 
 	wg := &sync.WaitGroup{}
-	for i := 0; i < parallel; i++ {
+	for range parallel {
 		wg.Add(1)
 
 		go run(wg, store, addrs, max, b)

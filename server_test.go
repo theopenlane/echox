@@ -465,8 +465,8 @@ func TestFilepathOrContent(t *testing.T) {
 
 	testCases := []struct {
 		name        string
-		cert        interface{}
-		key         interface{}
+		cert        any
+		key         any
 		expectedErr error
 	}{
 		{
@@ -856,7 +856,7 @@ func (l *testLogger) Write(p []byte) (n int, err error) {
 	return l.output.Write(p)
 }
 
-func (l *testLogger) Printf(format string, args ...interface{}) {
+func (l *testLogger) Printf(format string, args ...any) {
 	_, _ = l.output.Write([]byte(fmt.Sprintf(format, args...)))
 }
 

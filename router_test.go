@@ -692,7 +692,7 @@ func TestRouterParam(t *testing.T) {
 	var testCases = []struct {
 		name        string
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 	}{
 		{
@@ -891,7 +891,7 @@ func TestMethodNotAllowedAndNotFound(t *testing.T) {
 func TestRouterOptionsMethodHandler(t *testing.T) {
 	e := New()
 
-	var keyInContext interface{}
+	var keyInContext any
 	e.Use(func(next HandlerFunc) HandlerFunc {
 		return func(c Context) error {
 			err := next(c)
@@ -1050,7 +1050,7 @@ func TestRouteMultiLevelBacktracking(t *testing.T) {
 	var testCases = []struct {
 		name        string
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 	}{
 		{
@@ -1288,7 +1288,7 @@ func TestRouterParamStaticConflict(t *testing.T) {
 
 	var testCases = []struct {
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 	}{
 		{
@@ -1400,7 +1400,7 @@ func TestRouterMatchAny(t *testing.T) {
 
 	var testCases = []struct {
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 	}{
 		{
@@ -1478,7 +1478,7 @@ func TestRouterMatchAnyPrefixIssue(t *testing.T) {
 
 	var testCases = []struct {
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 	}{
 		{
@@ -1629,7 +1629,7 @@ func TestRouterMatchAnyMultiLevel(t *testing.T) {
 
 	var testCases = []struct {
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 		expectError error
 	}{
@@ -1705,7 +1705,7 @@ func TestRouterMatchAnyMultiLevelWithPost(t *testing.T) {
 	var testCases = []struct {
 		whenMethod  string
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 		expectError error
 	}{
@@ -1867,7 +1867,7 @@ func TestRouterPriority(t *testing.T) {
 	var testCases = []struct {
 		whenMethod  string
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 		expectError error
 	}{
@@ -2044,7 +2044,7 @@ func TestRouterParamNames(t *testing.T) {
 	var testCases = []struct {
 		whenMethod  string
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectParam map[string]string
 		expectError error
 	}{
@@ -2281,8 +2281,8 @@ func testRouterAPI(t *testing.T, api []testRoute) {
 			c.SetRequest(httptest.NewRequest(route.Method, route.Path, nil))
 			e.router.Route(c)
 
-			tokens := strings.Split(route.Path[1:], "/")
-			for _, token := range tokens {
+			tokens := strings.SplitSeq(route.Path[1:], "/")
+			for token := range tokens {
 				if token[0] == ':' {
 					assert.Equal(t, c.pathParams.Get(token[1:], "---none---"), token)
 				}
@@ -2690,14 +2690,14 @@ func TestRoutes_ReverseHandlerName(t *testing.T) {
 	var testCases = []struct {
 		name      string
 		when      string
-		whenArgs  []interface{}
+		whenArgs  []any
 		expect    string
 		expectErr string
 	}{
 		{
 			name:     "ok, HandlerName + args",
 			when:     HandlerName(getFile),
-			whenArgs: []interface{}{"1"},
+			whenArgs: []any{"1"},
 			expect:   "/group/users/1/files/:fid",
 		},
 		{
@@ -2723,13 +2723,13 @@ func TestRoutes_ReverseHandlerName(t *testing.T) {
 		{
 			name:     "ok, unnamed any route + args",
 			when:     "GET:/documents/*",
-			whenArgs: []interface{}{"index.html"},
+			whenArgs: []any{"index.html"},
 			expect:   "/documents/index.html",
 		},
 		{
 			name:     "ok, named route + args",
 			when:     HandlerName(getFile),
-			whenArgs: []interface{}{"1", "abc"},
+			whenArgs: []any{"1", "abc"},
 			expect:   "/group/users/1/files/abc",
 		},
 	}
@@ -2762,7 +2762,7 @@ func TestRoutes_Reverse(t *testing.T) {
 	var testCases = []struct {
 		name      string
 		when      string
-		whenArgs  []interface{}
+		whenArgs  []any
 		expect    string
 		expectErr string
 	}{
@@ -2774,7 +2774,7 @@ func TestRoutes_Reverse(t *testing.T) {
 		{
 			name:     "ok, static + args",
 			when:     "/static",
-			whenArgs: []interface{}{"missing param"},
+			whenArgs: []any{"missing param"},
 			expect:   "/static",
 		},
 		{
@@ -2785,7 +2785,7 @@ func TestRoutes_Reverse(t *testing.T) {
 		{
 			name:     "ok, static/*",
 			when:     "/static/*",
-			whenArgs: []interface{}{"foo.txt"},
+			whenArgs: []any{"foo.txt"},
 			expect:   "/static/foo.txt",
 		},
 		{
@@ -2796,7 +2796,7 @@ func TestRoutes_Reverse(t *testing.T) {
 		{
 			name:     "ok, /params/:foo + args",
 			when:     "/params/:foo",
-			whenArgs: []interface{}{"one"},
+			whenArgs: []any{"one"},
 			expect:   "/params/one",
 		},
 		{
@@ -2807,19 +2807,19 @@ func TestRoutes_Reverse(t *testing.T) {
 		{
 			name:     "ok, /params/:foo/bar/:qux + args1",
 			when:     "/params/:foo/bar/:qux",
-			whenArgs: []interface{}{"one"},
+			whenArgs: []any{"one"},
 			expect:   "/params/one/bar/:qux",
 		},
 		{
 			name:     "ok, /params/:foo/bar/:qux + args2",
 			when:     "/params/:foo/bar/:qux",
-			whenArgs: []interface{}{"one", "two"},
+			whenArgs: []any{"one", "two"},
 			expect:   "/params/one/bar/two",
 		},
 		{
 			name:     "ok, /params/:foo/bar/:qux/* + args3",
 			when:     "/params/:foo/bar/:qux/*",
-			whenArgs: []interface{}{"one", "two", "three"},
+			whenArgs: []any{"one", "two", "three"},
 			expect:   "/params/one/bar/two/three",
 		},
 	}
@@ -3395,7 +3395,7 @@ func TestRouter_RouteWhenNotFoundRouteAnyKind(t *testing.T) {
 	var testCases = []struct {
 		name        string
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectID    int
 		expectParam map[string]string
 	}{
@@ -3466,7 +3466,7 @@ func TestRouter_RouteWhenNotFoundRouteParamKind(t *testing.T) {
 	var testCases = []struct {
 		name        string
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectID    int
 		expectParam map[string]string
 	}{
@@ -3538,7 +3538,7 @@ func TestRouter_RouteWhenNotFoundRouteStaticKind(t *testing.T) {
 	var testCases = []struct {
 		name        string
 		whenURL     string
-		expectRoute interface{}
+		expectRoute any
 		expectID    int
 		expectParam map[string]string
 	}{

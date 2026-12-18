@@ -330,8 +330,7 @@ func (config RequestLoggerConfig) ToMiddleware() (echox.MiddlewareFunc, error) {
 				if err != nil && !config.HandleError {
 					//  this block should not be executed in case of HandleError=true as the global error handler will decide
 					//  the status code. In that case status code could be different from what err contains.
-					var httpErr *echox.HTTPError
-					if errors.As(err, &httpErr) {
+					if httpErr, ok := errors.AsType[*echox.HTTPError](err); ok {
 						v.Status = httpErr.Code
 					}
 				}

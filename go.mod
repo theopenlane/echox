@@ -1,21 +1,18 @@
 module github.com/theopenlane/echox
 
-go 1.25.5
+go 1.27.5
 
 require (
 	github.com/golang-jwt/jwt/v5 v5.3.0
-	github.com/stretchr/testify v1.11.1
+	github.com/stretchr/testify v1.12.1
+	github.com/theopenlane/utils v0.7.6
 	github.com/valyala/fasttemplate v1.2.2
-	golang.org/x/time v0.14.0
+	golang.org/x/net v0.65.0
+	golang.org/x/time v0.16.0
 )
 
-require golang.org/x/text v0.33.0 // indirect
-
 require (
-	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
-	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
-	github.com/theopenlane/utils v0.6.2
 	github.com/valyala/bytebufferpool v1.0.0 // indirect
-	golang.org/x/net v0.49.0
-	gopkg.in/yaml.v3 v3.0.1 // indirect
+	go.yaml.in/yaml/v3 v3.0.5 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )

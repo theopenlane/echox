@@ -148,6 +148,7 @@ var redirectHTTPS = func(scheme, host, uri string) (bool, string) {
 	if scheme != "https" {
 		return true, "https://" + host + uri
 	}
+
 	return false, ""
 }
 
@@ -155,6 +156,7 @@ var redirectHTTPSWWW = func(scheme, host, uri string) (bool, string) {
 	if scheme != "https" && !strings.HasPrefix(host, www) {
 		return true, "https://www." + host + uri
 	}
+
 	return false, ""
 }
 
@@ -163,6 +165,7 @@ var redirectNonHTTPSWWW = func(scheme, host, uri string) (ok bool, url string) {
 		host = strings.TrimPrefix(host, www)
 		return true, "https://" + host + uri
 	}
+
 	return false, ""
 }
 
@@ -170,6 +173,7 @@ var redirectWWW = func(scheme, host, uri string) (bool, string) {
 	if !strings.HasPrefix(host, www) {
 		return true, scheme + "://www." + host + uri
 	}
+
 	return false, ""
 }
 
@@ -177,5 +181,6 @@ var redirectNonWWW = func(scheme, host, uri string) (bool, string) {
 	if strings.HasPrefix(host, www) {
 		return true, scheme + "://" + host[4:] + uri
 	}
+
 	return false, ""
 }

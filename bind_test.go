@@ -853,10 +853,10 @@ func TestDefaultBinder_BindToStructFromMixedSources(t *testing.T) {
 		givenURL         string
 		givenContent     io.Reader
 		givenMethod      string
-		whenBindTarget   interface{}
+		whenBindTarget   any
 		whenNoPathParams bool
 		whenChunkedBody  bool
-		expect           interface{}
+		expect           any
 		expectError      string
 	}{
 		{
@@ -992,7 +992,7 @@ func TestDefaultBinder_BindToStructFromMixedSources(t *testing.T) {
 				})
 			}
 
-			var bindTarget interface{}
+			var bindTarget any
 			if tc.whenBindTarget != nil {
 				bindTarget = tc.whenBindTarget
 			} else {
@@ -1033,8 +1033,8 @@ func TestDefaultBinder_BindBody(t *testing.T) {
 		givenContentType string
 		whenNoPathParams bool
 		whenChunkedBody  bool
-		whenBindTarget   interface{}
-		expect           interface{}
+		whenBindTarget   any
+		expect           any
 		expectError      string
 	}{
 		{
@@ -1196,7 +1196,7 @@ func TestDefaultBinder_BindBody(t *testing.T) {
 				})
 			}
 
-			var bindTarget interface{}
+			var bindTarget any
 			if tc.whenBindTarget != nil {
 				bindTarget = tc.whenBindTarget
 			} else {

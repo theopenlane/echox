@@ -283,7 +283,7 @@ func listDir(t *template.Template, name string, filesystem fs.FS, dir fs.File, r
 
 	data := struct {
 		Name  string
-		Files []interface{}
+		Files []any
 	}{
 		Name: name,
 	}

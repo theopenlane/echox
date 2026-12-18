@@ -34,6 +34,7 @@ type Options struct {
 	// Headers is the precedence list consulted after the trusted forwarder header; empty uses DefaultHeaders
 	Headers []string
 	// ForwardedIndexFromBehind selects which X-Forwarded-For entry is used, counted from the last one
+	// a negative index, or one past the first entry, skips the header
 	ForwardedIndexFromBehind int
 }
 
@@ -49,16 +50,12 @@ func TrustedForwardedIP(req *http.Request, secret string) string {
 		return ""
 	}
 
-	ip := net.ParseIP(strings.TrimSpace(req.Header.Get(ForwardedClientIPHeader)))
-	if ip == nil {
-		return ""
-	}
-
-	return ip.String()
+	return validIP(req.Header.Get(ForwardedClientIPHeader))
 }
 
 // Resolve returns the originating client IP: the trusted forwarder's asserted IP when its secret matches, otherwise
-// the first non-empty source in the header precedence list. It returns an empty string when no source yields a value
+// the first source in the header precedence list holding a valid IP, otherwise the socket peer
+// it returns an empty string only when RemoteAddr is not an IP either
 func Resolve(req *http.Request, opts Options) string {
 	if ip := TrustedForwardedIP(req, opts.ForwarderSecret); ip != "" {
 		return ip
@@ -69,55 +66,69 @@ func Resolve(req *http.Request, opts Options) string {
 		headers = DefaultHeaders
 	}
 
-	for _, header := range headers {
-		switch {
-		case strings.EqualFold(header, SourceRemoteAddr):
-			if req.RemoteAddr == "" {
-				continue
-			}
-
-			ip, _, err := net.SplitHostPort(req.RemoteAddr)
-			if err != nil {
-				return req.RemoteAddr
-			}
-
+	for _, source := range headers {
+		if ip := sourceIP(req, source, opts); ip != "" {
 			return ip
-		case strings.EqualFold(header, echo.HeaderXForwardedFor):
-			forwarded := req.Header.Get(echo.HeaderXForwardedFor)
-			if forwarded == "" {
-				continue
-			}
-
-			parts := strings.Split(forwarded, ",")
-			for i, part := range parts {
-				parts[i] = strings.TrimSpace(part)
-			}
-
-			index := max(len(parts)-1-opts.ForwardedIndexFromBehind, 0)
-
-			if parts[index] != "" {
-				return parts[index]
-			}
-		default:
-			if value := req.Header.Get(header); value != "" {
-				return value
-			}
 		}
 	}
 
-	return ""
+	return remoteIP(req)
 }
 
 // Extractor returns an echo IPExtractor backed by Resolve, so c.RealIP() (request logs, audit records)
 // resolves the client IP the same way as the rate limiter
 func Extractor(opts Options) echo.IPExtractor {
 	return func(req *http.Request) string {
-		if ip := Resolve(req, opts); ip != "" {
-			return ip
-		}
-
-		ra, _, _ := net.SplitHostPort(req.RemoteAddr)
-
-		return ra
+		return Resolve(req, opts)
 	}
+}
+
+// sourceIP returns the IP one entry of the header precedence list yields, or an empty string
+func sourceIP(req *http.Request, source string, opts Options) string {
+	switch {
+	case strings.EqualFold(source, SourceRemoteAddr):
+		return remoteIP(req)
+	case strings.EqualFold(source, echo.HeaderXForwardedFor):
+		return forwardedIP(req, opts.ForwardedIndexFromBehind)
+	default:
+		return validIP(req.Header.Get(source))
+	}
+}
+
+// forwardedIP returns the X-Forwarded-For entry indexFromBehind hops before the last, across every header line
+// it returns an empty string when there are too few hops or the entry is not an IP
+func forwardedIP(req *http.Request, indexFromBehind int) string {
+	lines := req.Header.Values(echo.HeaderXForwardedFor)
+	if len(lines) == 0 || indexFromBehind < 0 {
+		return ""
+	}
+
+	hops := strings.Split(strings.Join(lines, ","), ",")
+
+	index := len(hops) - 1 - indexFromBehind
+	if index < 0 {
+		return ""
+	}
+
+	return validIP(hops[index])
+}
+
+// remoteIP returns the socket peer's IP, with or without a port on RemoteAddr
+func remoteIP(req *http.Request) string {
+	host, _, err := net.SplitHostPort(req.RemoteAddr)
+	if err != nil {
+		host = req.RemoteAddr
+	}
+
+	return validIP(host)
+}
+
+// validIP returns value in canonical form when it is an IP, brackets and surrounding space allowed, otherwise an empty string
+func validIP(value string) string {
+	ip := net.ParseIP(strings.Trim(strings.TrimSpace(value), "[]"))
+	if ip == nil {
+		return ""
+	}
+
+	return ip.String()
 }

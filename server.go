@@ -88,7 +88,7 @@ func (sc StartConfig) Start(e *Echo) error {
 // StartTLS starts a HTTPS server.
 // If `certFile` or `keyFile` is `string` the values are treated as file paths.
 // If `certFile` or `keyFile` is `[]byte` the values are treated as the certificate or key as-is.
-func (sc StartConfig) StartTLS(e *Echo, certFile, keyFile interface{}) error {
+func (sc StartConfig) StartTLS(e *Echo, certFile, keyFile any) error {
 	logger := e.Logger
 	s := http.Server{
 		Handler: e,
@@ -196,7 +196,7 @@ func startupGreetings(sc *StartConfig, logger Logger, listener net.Listener) {
 	}
 }
 
-func filepathOrContent(fileOrContent interface{}, certFilesystem fs.FS) (content []byte, err error) {
+func filepathOrContent(fileOrContent any, certFilesystem fs.FS) (content []byte, err error) {
 	switch v := fileOrContent.(type) {
 	case string:
 		return fs.ReadFile(certFilesystem, v)

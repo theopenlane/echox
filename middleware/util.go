@@ -37,20 +37,20 @@ func matchSubdomain(domain, pattern string) bool {
 		return false
 	}
 
-	didx := strings.Index(domain, "://")
-	pidx := strings.Index(pattern, "://")
+	_, after, ok := strings.Cut(domain, "://")
+	_, after0, ok0 := strings.Cut(pattern, "://")
 
-	if didx == -1 || pidx == -1 {
+	if !ok || !ok0 {
 		return false
 	}
 
-	domAuth := domain[didx+3:]
+	domAuth := after
 	// to avoid long loop by invalid long domain
 	if len(domAuth) > 253 {
 		return false
 	}
 
-	patAuth := pattern[pidx+3:]
+	patAuth := after0
 
 	domComp := strings.Split(domAuth, ".")
 	patComp := strings.Split(patAuth, ".")
@@ -90,7 +90,7 @@ func createRandomStringGenerator(length uint8) func() string {
 }
 
 // https://tip.golang.org/doc/go1.19#:~:text=Read%20no%20longer%20buffers%20random%20data%20obtained%20from%20the%20operating%20system%20between%20calls
-var randomReaderPool = sync.Pool{New: func() interface{} {
+var randomReaderPool = sync.Pool{New: func() any {
 	return bufio.NewReader(rand.Reader)
 }}
 
